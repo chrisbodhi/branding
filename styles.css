@@ -452,6 +452,7 @@ html.ns-dark .ns-ticked::after,
     border-radius: var(--ns-radius);
     background: var(--ns-paper-2);
     max-width: none;
+    align-self: start; /* don't stretch to grid row height */
 }
 .ns-plate--dashed {
     border-style: dashed;

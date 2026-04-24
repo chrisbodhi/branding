@@ -94,7 +94,7 @@ Headings use `font-weight: 400` — no bold headings. `h3` is italic and sepia-c
 --ns-hairline:  0.5px  /* all rules and borders */
 
 /* Frame geometry */
---ns-tick-size: 14px   /* registration tick glyph size */
+--ns-tick-size: 20px   /* registration tick glyph size — minimum for reliable rendering as a background image */
 --ns-tick-air:  16px   /* distance each frame line stops short of the corner;
                           gap between arm-tip and line = tick-air − 7px = 9px */
 ```
@@ -117,7 +117,9 @@ To add corner registration ticks, also add `.ns-ticked`:
 </div>
 ```
 
-`.ns-ticked` adds `::after` with four SVG crosshairs positioned at the inset corners. The tick color is baked into `data-uri` SVGs rather than using `currentColor` — Chrome and Safari do not resolve `currentColor` inside data-URI background images.
+`.ns-ticked` adds `::after` with four SVG crosshairs at the inset corners. The tick color is baked into `data-uri` SVGs rather than using `currentColor` — Chrome and Safari do not resolve `currentColor` inside data-URI background images.
+
+**Implementation note:** `::after` uses `inset: calc(var(--ns-margin) - var(--ns-tick-size) / 2)` — 7px larger than the frame on all sides. This is required because `background-clip: border-box` (the CSS default) clips backgrounds to the element boundary; negative background-position offsets are discarded before painting. By expanding the element so its corners land on the frame corner points, the ticks fit inside the paintable area and `background-position: 0 0 / 100% 0 / 0 100% / 100% 100%` places each one flush with a corner.
 
 ### `.ns-masthead` / `.ns-foot`
 

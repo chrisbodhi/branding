@@ -295,6 +295,11 @@ th {
 figure {
     margin: 1.5rem 0;
 }
+figure img {
+    width: 100%;
+    display: block;
+    border-radius: var(--ns-radius);
+}
 figcaption {
     font-style: italic;
     font-size: var(--ns-size-small);
@@ -321,7 +326,7 @@ figcaption {
     /* Size of the + tick and the air gap around it. Tick is a
      14×14 glyph; air is the distance from the corner point
      that each frame line stops short of. */
-    --ns-tick-size: 14px;
+    --ns-tick-size: 20px;
     --ns-tick-air: 16px;
 }
 
@@ -363,51 +368,30 @@ figcaption {
         /* left */ 100% var(--ns-tick-air); /* right */
 }
 
-/* Corner registration ticks — small crosses at the four inset
-   corners of a sheet, drawn as inline-SVG backgrounds. The tick
-   glyph is 14×14 with the + centered at (7,7); by positioning
-   each tick at a negative offset of half its size, the crosshair
-   center lands exactly on the frame's implied corner point,
-   and the frame lines (which stop --ns-tick-air short of the
-   corners) leave a small, deliberate air gap around each arm.
+/* Corner registration ticks — four inline SVGs placed as direct
+   children of .ns-sheet (not generated content). background-image
+   data-URIs are rasterized and sub-pixel hairlines disappear;
+   inline SVG elements are vector-rendered and stay sharp.
 
-   Colour is baked into the data-URI, so we ship a light-mode tick
-   (ink-black) and let the dark-mode override swap it. Using
-   currentColor inside the SVG would be ideal but Chrome/Safari
-   don't resolve currentColor inside data-URI'd background images. */
-.ns-ticked::after {
-    content: "";
-    position: absolute;
-    inset: var(--ns-margin);
-    pointer-events: none;
-    background-image:
-        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'><path d='M0 7 H14 M7 0 V14' stroke='%231C1917' stroke-width='0.5'/></svg>"),
-        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'><path d='M0 7 H14 M7 0 V14' stroke='%231C1917' stroke-width='0.5'/></svg>"),
-        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'><path d='M0 7 H14 M7 0 V14' stroke='%231C1917' stroke-width='0.5'/></svg>"),
-        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'><path d='M0 7 H14 M7 0 V14' stroke='%231C1917' stroke-width='0.5'/></svg>");
-    background-repeat: no-repeat;
-    background-size: var(--ns-tick-size) var(--ns-tick-size);
-    /* Negative half-size offset on both axes = tick centered on corner */
-    background-position:
-        calc(var(--ns-tick-size) / -2) calc(var(--ns-tick-size) / -2),
-        /* top-left */ calc(100% + var(--ns-tick-size) / 2)
-            calc(var(--ns-tick-size) / -2),
-        /* top-right */ calc(var(--ns-tick-size) / -2)
-            calc(100% + var(--ns-tick-size) / 2),
-        /* bottom-left */ calc(100% + var(--ns-tick-size) / 2)
-            calc(100% + var(--ns-tick-size) / 2); /* bottom-right */
-    opacity: 0.55;
-}
+   Place these four SVGs as the first children of .ns-sheet:
 
-/* Dark-mode tick: swap the data-URI for a warm-paper variant */
-html.ns-dark .ns-ticked::after,
-:root.ns-auto-dark .ns-ticked::after {
-    background-image:
-        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'><path d='M0 7 H14 M7 0 V14' stroke='%23E8E0D0' stroke-width='0.5'/></svg>"),
-        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'><path d='M0 7 H14 M7 0 V14' stroke='%23E8E0D0' stroke-width='0.5'/></svg>"),
-        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'><path d='M0 7 H14 M7 0 V14' stroke='%23E8E0D0' stroke-width='0.5'/></svg>"),
-        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'><path d='M0 7 H14 M7 0 V14' stroke='%23E8E0D0' stroke-width='0.5'/></svg>");
-}
+   <svg style="position:absolute;top:9px;left:9px;width:14px;height:14px;pointer-events:none" viewBox="0 0 14 14">
+     <path d="M0 7 L14 7 M7 0 L7 14" stroke="#1C1917" stroke-width="0.5" opacity="0.55"/>
+   </svg>
+   <svg style="position:absolute;top:9px;right:9px;width:14px;height:14px;pointer-events:none" viewBox="0 0 14 14">
+     <path d="M0 7 L14 7 M7 0 L7 14" stroke="#1C1917" stroke-width="0.5" opacity="0.55"/>
+   </svg>
+   <svg style="position:absolute;bottom:9px;left:9px;width:14px;height:14px;pointer-events:none" viewBox="0 0 14 14">
+     <path d="M0 7 L14 7 M7 0 L7 14" stroke="#1C1917" stroke-width="0.5" opacity="0.55"/>
+   </svg>
+   <svg style="position:absolute;bottom:9px;right:9px;width:14px;height:14px;pointer-events:none" viewBox="0 0 14 14">
+     <path d="M0 7 L14 7 M7 0 L7 14" stroke="#1C1917" stroke-width="0.5" opacity="0.55"/>
+   </svg>
+
+   The 9px offset lands the crosshair center (at 7,7 in the 14×14
+   viewBox) exactly on the frame corner point (--ns-margin = 1rem ≈
+   16px from the sheet edge; 9 + 7 = 16). Dark mode: swap stroke
+   color to #E8E0D0. */
 
 /* Two-column masthead — running head at top of sheet */
 .ns-masthead {

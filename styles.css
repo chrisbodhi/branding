@@ -322,7 +322,7 @@ figcaption {
      14×14 glyph; air is the distance from the corner point
      that each frame line stops short of. */
     --ns-tick-size: 14px;
-    --ns-tick-air: 11px;
+    --ns-tick-air: 16px;
 }
 
 .ns-sheet {
